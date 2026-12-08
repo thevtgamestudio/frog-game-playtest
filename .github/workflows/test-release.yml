@@ -21,7 +21,7 @@ jobs:
         include:
           - { name: Windows, os: windows-latest, zip: Croaker-Windows.zip, prefix: "",             flags: "-batchmode -nographics" }
           - { name: Linux,   os: ubuntu-latest,  zip: Croaker-Linux.zip,   prefix: "xvfb-run -a",  flags: "-batchmode" }
-          - { name: Mac,     os: macos-15,       zip: Croaker-Mac.zip,     prefix: "",             flags: "-batchmode -nographics" }
+          - { name: Mac,     os: macos-latest,   zip: Croaker-Mac.zip,     prefix: "",             flags: "-batchmode -nographics" }
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 12
