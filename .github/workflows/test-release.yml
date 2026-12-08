@@ -85,3 +85,35 @@ jobs:
           name: player-log-${{ matrix.name }}
           path: player.log
           if-no-files-found: ignore
+
+  report:
+    name: report
+    needs: smoke-test
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Write results into the release notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          TAG: ${{ inputs.tag || 'playtest' }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          ROWS=$(gh run view "$RUN_ID" --repo "$REPO" --json jobs --jq '.jobs[] | select(.name != "report") | "| \(.name) | \(if .conclusion == "success" then "✅ Passed" elif .conclusion == "cancelled" then "⚪ Cancelled" else "❌ Failed" end) |"')
+          {
+            gh release view "$TAG" --repo "$REPO" --json body --jq .body | sed '/<!-- test-results -->/,$d'
+            echo "<!-- test-results -->"
+            echo "### Automated test results"
+            echo
+            echo "| Platform | Result |"
+            echo "|---|---|"
+            echo "$ROWS"
+            echo
+            echo "Tested $(date -u '+%Y-%m-%d %H:%M UTC') ([run logs]($RUN_URL))"
+          } > notes.md
+          cat notes.md
+          gh release edit "$TAG" --repo "$REPO" --notes-file notes.md
