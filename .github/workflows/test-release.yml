@@ -19,11 +19,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: Windows, os: windows-latest, zip: Croaker-Windows.zip }
-          - { name: Linux,   os: ubuntu-latest,  zip: Croaker-Linux.zip }
-          - { name: Mac,     os: macos-latest,   zip: Croaker-Mac.zip }
+          - { name: Windows, os: windows-latest, zip: Croaker-Windows.zip, prefix: "",             flags: "-batchmode -nographics" }
+          - { name: Linux,   os: ubuntu-latest,  zip: Croaker-Linux.zip,   prefix: "xvfb-run -a",  flags: "-batchmode" }
+          - { name: Mac,     os: macos-14,       zip: Croaker-Mac.zip,     prefix: "",             flags: "-batchmode -nographics" }
     name: ${{ matrix.name }}
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
     defaults:
       run:
         shell: bash
@@ -53,14 +54,19 @@ jobs:
           test -f "$EXE" || { echo "::error::$EXE not found"; exit 1; }
           echo "path=$EXE" >> "$GITHUB_OUTPUT"
 
+      - name: Install virtual display (Linux)
+        if: matrix.name == 'Linux'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglu1-mesa
+
       - name: Launch headless for 30 seconds
         run: |
-          "${{ steps.exe.outputs.path }}" -batchmode -nographics -logFile "$PWD/player.log" &
+          ${{ matrix.prefix }} "${{ steps.exe.outputs.path }}" ${{ matrix.flags }} -logFile "$PWD/player.log" &
           PID=$!
           sleep 30
           if kill -0 "$PID" 2>/dev/null; then
             echo "Game was still running after 30s"
             kill "$PID" 2>/dev/null || true
+            pkill -f Croaker 2>/dev/null || true
             if [ "${{ matrix.name }}" = "Windows" ]; then taskkill //F //IM Croaker.exe || true; fi
           else
             wait "$PID"; CODE=$?
