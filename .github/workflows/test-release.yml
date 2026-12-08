@@ -1,0 +1,87 @@
+# Lives in thevtgamestudio/frog-game-playtest at .github/workflows/test-release.yml
+# (copy kept in the Croaker project under Tools/). Triggered by Tools/build_release.py after each upload,
+# or by hand: gh workflow run test-release.yml --repo thevtgamestudio/frog-game-playtest
+name: Test release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to test
+        default: playtest
+
+permissions:
+  contents: read
+
+jobs:
+  smoke-test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Windows, os: windows-latest, zip: Croaker-Windows.zip }
+          - { name: Linux,   os: ubuntu-latest,  zip: Croaker-Linux.zip }
+          - { name: Mac,     os: macos-latest,   zip: Croaker-Mac.zip }
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Download release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download "${{ inputs.tag || 'playtest' }}" --repo "${{ github.repository }}" --pattern "${{ matrix.zip }}" --dir .
+
+      - name: Unzip
+        run: |
+          ls -l "${{ matrix.zip }}"
+          unzip -q "${{ matrix.zip }}" -d game
+          ls game
+
+      - name: Find the executable
+        id: exe
+        run: |
+          case "${{ matrix.name }}" in
+            Windows) EXE="game/Croaker.exe" ;;
+            Linux)   EXE="game/Croaker.x86_64"
+                     # the zip must keep the Unix executable bit, otherwise players can't launch it
+                     test -x "$EXE" || { echo "::error::Croaker.x86_64 lost its executable bit in the zip"; exit 1; } ;;
+            Mac)     EXE=$(ls game/Croaker.app/Contents/MacOS/* | head -n1)
+                     test -x "$EXE" || { echo "::error::$EXE lost its executable bit in the zip"; exit 1; } ;;
+          esac
+          test -f "$EXE" || { echo "::error::$EXE not found"; exit 1; }
+          echo "path=$EXE" >> "$GITHUB_OUTPUT"
+
+      - name: Launch headless for 30 seconds
+        run: |
+          "${{ steps.exe.outputs.path }}" -batchmode -nographics -logFile "$PWD/player.log" &
+          PID=$!
+          sleep 30
+          if kill -0 "$PID" 2>/dev/null; then
+            echo "Game was still running after 30s"
+            kill "$PID" 2>/dev/null || true
+            if [ "${{ matrix.name }}" = "Windows" ]; then taskkill //F //IM Croaker.exe || true; fi
+          else
+            wait "$PID"; CODE=$?
+            echo "::error::Game exited early with code $CODE"
+            tail -n 40 player.log || true
+            exit 1
+          fi
+
+      - name: Check the player log for errors
+        run: |
+          test -s player.log || { echo "::error::No player log was written"; exit 1; }
+          if grep -nE "Exception|Unhandled|Fatal|Crash" player.log; then
+            echo "::error::Errors found in the player log"
+            exit 1
+          fi
+          echo "Log is clean"
+
+      - name: Upload log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: player-log-${{ matrix.name }}
+          path: player.log
+          if-no-files-found: ignore
