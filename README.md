@@ -37,3 +37,17 @@ Pick the ability you want to take into a run from the Abilities menu. Use it wit
 | <img src="icons/ripple-back.png" width="64"> | **Ripple Back** | Sends you back to where you were (and how fast you were moving) 2 seconds ago. | 8 s |
 | <img src="icons/bubble.png" width="64"> | **Bubble** | Wraps you in a bubble that floats you upward for 2.5 seconds with no gravity, and protects you from spikes, lava, dripstones and geysers while it lasts. | 9 s |
 | <img src="icons/fly-vacuum.png" width="64"> | **Fly Vacuum** | Sucks in nearby flies and keeps pulling them in for a few seconds, so you collect them without touching them. | 12 s |
+
+## Cards
+
+Cards are upgrades you buy between stages, and they last for the rest of your run. You pay for them with flies. Collect flies as you play, and clearing a stage pays out a bonus: 2 flies, plus any bonus flies you have, plus 1 more for every 30 seconds left on the timer. After each stage you visit the card shop, where you pick a card to buy (common cards cost 2 flies, rare cards 5 and legendary cards 10). Don't like what is on offer? Pay to reroll it. The first reroll costs 1 fly and each one after costs more. You can buy the same card more than once and the effects stack.
+
+Here is a list of all the cards currently in the game: [CARDS.md](CARDS.md)
+
+## Maps
+
+The game will have 5 levels, each one a different biome. You play through them in this order:
+
+[Hills](maps/hills.md) → [Caves](maps/caves.md) → [Volcanos](maps/volcanos.md) → [Mountains](maps/mountains.md) → [Icy Cliffs](maps/icy-cliffs.md)
+
+Currently only the Hills and some of the Caves are implemented. Click a biome to see a zoomed-out picture of each of its stages.
