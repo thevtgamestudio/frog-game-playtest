@@ -37,7 +37,12 @@ jobs:
       - name: Unzip
         run: |
           ls -l "${{ matrix.zip }}"
-          unzip -q "${{ matrix.zip }}" -d game
+          if command -v unzip >/dev/null 2>&1; then
+            unzip -q "${{ matrix.zip }}" -d game
+          else
+            # newer Windows runner images no longer ship unzip in their bash
+            powershell -NoProfile -Command "Expand-Archive -Path '${{ matrix.zip }}' -DestinationPath game"
+          fi
           ls game
 
       - name: Find the executable
