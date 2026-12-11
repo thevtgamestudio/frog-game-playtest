@@ -21,7 +21,7 @@ Seen the most often (about 83% of the cards the shop shows).
 | **Sticky Toes** | 2 | Friction | Increases your friction by a random 5-10% |
 | **Rubber Toad** | 2 | Bounce | Increases your bounce by a random 5-10% |
 | **Swamp Espresso** | 2 | Ability | Increases your ability recharge rate by a random 5-10% |
-| **Extra Pockets** | 2 | Ability | Increases your ability charges by a random 5-10% |
+| **Extra Pockets** | 2 | Ability | Has a 10% chance to give you +1 maximum ability charge |
 | **Bog Magic** | 2 | Ability | Increases your ability power by a random 5-10% |
 | **Lucky Lily** | 2 | Critical | Increases your critical jump chance by a random 5-10% |
 | **Pond Smasher** | 2 | Critical | Increases your critical jump multiplier by a random 5-10% |
